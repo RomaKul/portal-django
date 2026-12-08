@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Статті{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+  <h1 class="mb-0">Статті</h1>
+  <form class="d-flex gap-2" method="get" role="search">
+    <input class="form-control" type="search" name="q" value="{{ query }}" placeholder="Пошук за темою" aria-label="Пошук">
+    <button class="btn btn-accent" type="submit">Знайти</button>
+  </form>
+</div>
+
+{% if page.object_list %}
+<div class="row g-4">
+  {% for a in page %}
+  <div class="col-md-6 col-lg-4">
+    <article class="article-card">
+      <p class="meta mb-1">{{ a.date|date:"j E Y" }}</p>
+      <h2><a href="{% url 'article_detail' a.pk %}">{{ a.title }}</a></h2>
+      <p class="mb-0">{{ a.content|truncatewords:22 }}</p>
+    </article>
+  </div>
+  {% endfor %}
+</div>
+
+{% if page.has_other_pages %}
+<nav class="mt-5" aria-label="Сторінки">
+  <ul class="pagination">
+    {% if page.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ page.previous_page_number }}&q={{ query }}">Назад</a></li>{% endif %}
+    <li class="page-item disabled"><span class="page-link">{{ page.number }} з {{ page.paginator.num_pages }}</span></li>
+    {% if page.has_next %}<li class="page-item"><a class="page-link" href="?page={{ page.next_page_number }}&q={{ query }}">Далі</a></li>{% endif %}
+  </ul>
+</nav>
+{% endif %}
+{% else %}
+  <p>{% if query %}За запитом «{{ query }}» нічого не знайдено.{% else %}Статей поки немає.{% endif %}</p>
+{% endif %}
+{% endblock %}

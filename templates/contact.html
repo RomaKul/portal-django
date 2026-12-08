@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Зворотний зв'язок{% endblock %}
+{% block content %}
+<h1 class="mb-4">Зворотний зв'язок</h1>
+<div class="form-panel">
+  <form method="post" novalidate>{% csrf_token %}
+    {% include 'includes/form.html' %}
+    <button type="submit" class="btn btn-accent">Надіслати</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}{{ article.title }}{% endblock %}
+{% block content %}
+<article>
+  <p class="meta mb-2">{{ article.date|date:"j E Y, H:i" }}</p>
+  <h1 class="article-title mb-4">{{ article.title }}</h1>
+  <div class="article-body">{{ article.content|linebreaks }}</div>
+  <a class="btn btn-outline-secondary mt-4" href="{% url 'article_list' %}">До списку статей</a>
+</article>
+{% endblock %}

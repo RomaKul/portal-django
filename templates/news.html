@@ -1,0 +1,10 @@
+<h1>Новини</h1>
+{% for item in news %}
+  <article>
+    <h2>{{ item.title }}</h2>
+    <p>{{ item.author }}, {{ item.date|date:"d.m.Y H:i" }}</p>
+    <p>{{ item.content|truncatewords:40 }}</p>
+  </article>
+{% empty %}
+  <p>Новин поки немає.</p>
+{% endfor %}

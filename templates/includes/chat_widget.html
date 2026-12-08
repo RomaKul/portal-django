@@ -1,0 +1,81 @@
+<style>
+#chat-toggle{position:fixed;right:20px;bottom:20px;z-index:9999;width:56px;height:56px;border:0;border-radius:50%;background:#0f766e;color:#fff;font-size:26px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+#chat-panel{position:fixed;right:20px;bottom:88px;z-index:9999;display:none;flex-direction:column;width:320px;max-width:calc(100vw - 40px);height:420px;background:#fff;color:#222;border:1px solid #ccc;border-radius:12px;overflow:hidden;font:14px/1.4 sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+#chat-panel.open{display:flex}
+#chat-head{padding:10px 14px;background:#0f766e;color:#fff;font-weight:600}
+#chat-log{flex:1;overflow-y:auto;padding:10px;background:#f6f7f8}
+.chat-msg{max-width:90%;margin:6px 0;padding:8px 10px;border-radius:10px;word-wrap:break-word}
+.chat-user{margin-left:auto;background:#d1fae5}
+.chat-bot{background:#fff;border:1px solid #e0e0e0}
+.chat-bot a{display:block;margin-top:6px;color:#0f766e;font-weight:600}
+.chat-bot small{display:block;color:#555}
+#chat-form{display:flex;border-top:1px solid #ddd}
+#chat-input{flex:1;padding:10px;border:0;outline:none;font:inherit}
+#chat-send{padding:0 14px;border:0;background:#0f766e;color:#fff;cursor:pointer}
+</style>
+ 
+<button id="chat-toggle" type="button" aria-label="Відкрити чат">💬</button>
+<div id="chat-panel" role="dialog" aria-label="Помічник пошуку">
+  <div id="chat-head">Помічник пошуку</div>
+  <div id="chat-log" aria-live="polite"></div>
+  <form id="chat-form" autocomplete="off">
+    <input id="chat-input" type="text" maxlength="200" placeholder="Що ви шукаєте?">
+    <button id="chat-send" type="submit">Надіслати</button>
+  </form>
+</div>
+ 
+<script>
+(function () {
+  // Для Joomla перед цим скриптом задають: window.CHAT_API_URL = "http://127.0.0.1:8000/api/chat/";
+  var API = window.CHAT_API_URL || "/api/chat/";
+  var toggle = document.getElementById("chat-toggle");
+  var panel = document.getElementById("chat-panel");
+  var log = document.getElementById("chat-log");
+  var form = document.getElementById("chat-form");
+  var input = document.getElementById("chat-input");
+ 
+  function add(cls, text) {
+    var box = document.createElement("div");
+    box.className = "chat-msg " + cls;
+    box.textContent = text;            // textContent захищає від XSS
+    log.appendChild(box);
+    log.scrollTop = log.scrollHeight;
+    return box;
+  }
+ 
+  function addBot(data) {
+    var box = add("chat-bot", data.answer);
+    (data.sources || []).forEach(function (s) {
+      var link = document.createElement("a");
+      link.href = s.url;
+      link.textContent = s.title + (s.kind ? " (" + s.kind + ")" : "");
+      var note = document.createElement("small");
+      note.textContent = s.snippet;
+      box.appendChild(link);
+      box.appendChild(note);
+    });
+  }
+ 
+  toggle.addEventListener("click", function () {
+    panel.classList.toggle("open");
+    if (panel.classList.contains("open")) {
+      if (!log.children.length) {
+        add("chat-bot", "Вітаю! Запитайте про статті чи новини порталу.");
+      }
+      input.focus();
+    }
+  });
+ 
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    var q = input.value.trim();
+    if (!q) { return; }
+    add("chat-user", q);
+    input.value = "";
+    fetch(API + "?q=" + encodeURIComponent(q))
+      .then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); })
+      .then(addBot)
+      .catch(function () { add("chat-bot", "Не вдалося зв’язатися із сервером. Спробуйте пізніше."); });
+  });
+})();
+</script>
