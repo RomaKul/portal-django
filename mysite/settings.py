@@ -87,7 +87,7 @@ LOGOUT_REDIRECT_URL = "index"
 import os
 import dj_database_url
  
-SECRET_KEY = os.environ.get("SECRET_KEY", SECRET_KEY)          # у продакшні — лише зі змінної
+SECRET_KEY = os.environ.get("SECRET_KEY")          # у продакшні — лише зі змінної
 DEBUG = os.environ.get("DEBUG", "1") == "1"                    # на сервері задають DEBUG=0
 ALLOWED_HOSTS = [h for h in os.environ.get("ALLOWED_HOSTS", "127.0.0.1,localhost").split(",") if h]
 CSRF_TRUSTED_ORIGINS = [o for o in os.environ.get("CSRF_TRUSTED_ORIGINS", "").split(",") if o]
